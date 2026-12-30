@@ -1,434 +1,273 @@
-# L'Base: Erebus CDH Software Demonstration
+# L'Base: Erebus — Command and Data Handling (CDH) Demonstration
 
-## Overview
+**A simulated rover Command and Data Handling architecture demonstrating multi-instrument telemetry collection, validation, processing, and routing.**
 
-This repository contains a prototype software demonstration of the **Command and Data Handling (CDH)** architecture for the **L'Base: Erebus** mission concept.
+This repository contains a software proof of concept for the Command and Data Handling (CDH) architecture developed for the L'Base: Erebus lunar rover mission concept.
 
-The project demonstrates an end-to-end simulated data flow between multiple rover instruments, the Onboard Computer (OBC), Core Flight System (cFS), an NVIDIA Jetson Orin NX AI processing interface, an F' Prime telemetry bridge, and the telecommunications subsystem.
+The demonstration models an end-to-end data flow between rover instruments, an Onboard Computer (OBC), NASA's Core Flight System (cFS), an NVIDIA Jetson Orin NX processing interface, an F´ telemetry bridge, and a telecommunications interface.
 
-The current implementation is a **software proof of concept** and uses simulated sensor data. It is intended to demonstrate the proposed CDH architecture and data flow before integration with physical hardware and flight software.
+The implementation uses simulated instrument data and prototype software interfaces. It demonstrates the proposed architecture and logical data flow rather than flight-qualified hardware integration.
 
----
+## System Overview
 
-## System Architecture
+The CDH demonstration models four instrument data sources:
 
-```text
-                         ┌──────────────┐
-                         │    LiDAR     │
-                         └──────┬───────┘
-                                │
-                         ┌──────▼───────┐
-                         │     OBC      │
-                         └──────┬───────┘
-                                │
-                         ┌──────▼───────┐
-                         │     cFS      │
-                         └──────┬───────┘
-                                │
-                         ┌──────▼─────────────┐
-                         │ NVIDIA Jetson Orin │
-                         │     NX / AI        │
-                         └──────┬─────────────┘
-                                │
-                                ▼
-                         ┌──────────────┐
-                         │  F' Bridge   │
-                         └──────┬───────┘
-                                │
-                                ▼
-                         ┌──────────────┐
-                         │    F' / CDH  │
-                         └──────┬───────┘
-                                │
-                                ▼
-                         ┌──────────────┐
-                         │ Telecommunications │
-                         └──────────────┘
+- LiDAR
+- Camera
+- Radiation Assessment Detector (RAD)
+- Lunar Dust Experiment (LDEX)
 
+The software pipeline demonstrates how instrument data can be collected, validated, processed, packaged, and routed through a unified data-handling architecture.
 
-Camera ───→ OBC → cFS → AI Processing → F' Bridge
-
-RAD ──────→ OBC → cFS → Science Data → F'
-
-LDEX ─────→ OBC → cFS → Science Data → F'
-```
-
----
-
-# Current Data Flow
-
-The current software demonstration supports four simulated instruments:
-
-* LiDAR
-* Camera
-* RAD radiation instrument
-* LDEX lunar dust instrument
-
-### LiDAR Pipeline
+## Architecture
 
 ```text
-LiDAR
-  ↓
-OBC
-  ↓
-cFS
-  ↓
-NVIDIA Jetson Orin NX
-  ↓
-LiDAR Processing
-  ↓
-F' Telemetry Bridge
-  ↓
-Telecommunications
+                    INSTRUMENTS
+                         |
+          +--------------+--------------+
+          |              |              |
+         LiDAR         Camera          RAD / LDEX
+          |              |              |
+          +--------------+--------------+
+                         |
+                         v
+                 Onboard Computer
+                        (OBC)
+                         |
+                         v
+                  Core Flight System
+                       (cFS)
+                         |
+             +-----------+-----------+
+             |                       |
+             v                       v
+       AI Processing            Science Data
+       Jetson Interface          Processing
+             |                       |
+             +-----------+-----------+
+                         |
+                         v
+                  F´ Telemetry Bridge
+                         |
+                         v
+                Telecommunications
+                     Interface
 ```
 
-The current LiDAR processing performs:
+## Instrument Pipelines
 
-* Telemetry validation
-* Range conversion
-* Point representation
-* Minimum distance calculation
-* Maximum distance calculation
-* Average distance calculation
-* Basic obstacle detection
-* Navigation status generation
+### 1. LiDAR Processing
 
-The current implementation uses basic geometric analysis as a placeholder for future AI-based terrain analysis and navigation processing.
+The simulated LiDAR pipeline demonstrates:
 
----
+- Range telemetry generation.
+- OBC and cFS routing.
+- Range conversion and validation.
+- Point representation.
+- Minimum, maximum, and average distance calculations.
+- Basic obstacle detection.
+- Navigation status generation.
+- Telemetry packaging.
 
-## Camera Pipeline
+The current obstacle-detection logic uses basic geometric analysis as a placeholder for more advanced terrain-processing methods.
+
+### 2. Camera Processing
+
+The camera pipeline demonstrates:
+
+- Camera initialization.
+- Simulated frame acquisition.
+- Frame metadata generation.
+- Frame validation.
+- Image integrity hashing.
+- OBC and cFS routing.
+- Processing through the AI interface.
+
+The current implementation analyzes frame metadata, including resolution, channel count, pixel count, and validity.
+
+### 3. RAD Science Data
+
+The RAD pipeline simulates radiation measurements, including:
+
+- Particle counts.
+- Radiation dose rate.
+- Accumulated dose.
+- Measurement quality.
+- Signal validity.
+
+Measurements are validated, converted into structured science records, encoded into binary payloads, and assigned integrity hashes before routing.
+
+### 4. LDEX Science Data
+
+The LDEX pipeline simulates lunar dust measurements, including:
+
+- Dust counts.
+- Impact rate.
+- Particle mass.
+- Measurement quality.
+- Signal validity.
+
+Validated measurements are packaged into structured science records and binary payloads before being forwarded through the CDH pipeline.
+
+## Project Structure
 
 ```text
-Camera
-  ↓
-OBC
-  ↓
-cFS
-  ↓
-NVIDIA Jetson Orin NX
-  ↓
-Camera Processing
-  ↓
-F' Telemetry Bridge
-  ↓
-Telecommunications
+CDH-Demo/
+└── lidar_demo/
+    ├── demo.py
+    ├── lidar_sensor.py
+    ├── camera_sensor.py
+    ├── rad_sensor.py
+    ├── ldex_sensor.py
+    ├── ai_processor.py
+    ├── cfs_bridge.py
+    └── fprime_telecom_bridge.py
 ```
 
-The current camera implementation demonstrates:
+### Core Components
 
-* Camera initialization
-* Frame acquisition
-* Metadata generation
-* Frame validation
-* Integrity hashing
-* OBC/cFS routing
-* Camera frame processing
+| Component | Responsibility |
+|---|---|
+| `demo.py` | Runs the end-to-end software demonstration. |
+| `lidar_sensor.py` | Generates simulated LiDAR range telemetry. |
+| `camera_sensor.py` | Simulates camera frame acquisition and metadata. |
+| `rad_sensor.py` | Generates structured radiation science measurements. |
+| `ldex_sensor.py` | Generates structured lunar dust measurements. |
+| `ai_processor.py` | Represents onboard AI processing and data analysis. |
+| `cfs_bridge.py` | Simulates OBC-to-cFS data routing. |
+| `fprime_telecom_bridge.py` | Generates prototype F´ telemetry packets. |
 
-The AI processor currently analyzes frame metadata such as:
+## Technology Stack
 
-* Frame resolution
-* Number of channels
-* Pixel count
-* Frame validity
+| Area | Technologies |
+|---|---|
+| Programming | Python |
+| Image Processing | OpenCV |
+| Numerical Processing | NumPy |
+| Flight Software Architecture | NASA cFS concepts, F´ interface concepts |
+| Onboard Processing Target | NVIDIA Jetson Orin NX interface |
+| Data Integrity | SHA-256 |
+| Development | Git, GitHub, Python virtual environments |
 
-Future versions may include:
+## Running the Demonstration
 
-* Object detection
-* Terrain classification
-* Hazard detection
-* Semantic segmentation
-* Sensor fusion
-* TensorRT-accelerated inference
+### Prerequisites
 
----
+- Python 3
+- Git
+- pip
 
-## RAD Science Data Pipeline
-
-```text
-RAD Instrument
-  ↓
-Raw Measurements
-  ↓
-RADMeasurement
-  ↓
-Validation
-  ↓
-Science Record
-  ↓
-Binary Encoding
-  ↓
-Integrity Hash
-  ↓
-OBC / cFS
-  ↓
-F' Telemetry
-```
-
-The RAD prototype currently simulates:
-
-* Particle counts
-* Radiation dose rate
-* Accumulated dose
-* Measurement quality
-* Signal validity
-
-Each measurement is validated and converted into a structured science record before being encoded into a binary payload.
-
----
-
-## LDEX Science Data Pipeline
-
-```text
-LDEX Instrument
-  ↓
-Raw Dust Measurements
-  ↓
-LDEXMeasurement
-  ↓
-Validation
-  ↓
-Science Record
-  ↓
-Binary Encoding
-  ↓
-Integrity Hash
-  ↓
-OBC / cFS
-  ↓
-F' Telemetry
-```
-
-The LDEX prototype currently simulates:
-
-* Dust counts
-* Impact rate
-* Particle mass
-* Measurement quality
-* Signal validity
-
-The measurement is validated and packaged into a structured science data record before being forwarded through the CDH pipeline.
-
----
-
-# Project Structure
-
-```text
-lidar_demo/
-│
-├── demo.py
-│
-├── lidar_sensor.py
-├── camera_sensor.py
-├── rad_sensor.py
-├── ldex_sensor.py
-│
-├── ai_processor.py
-│
-├── cfs_bridge.py
-├── fprime_telecom_bridge.py
-│
-└── README.md
-```
-
-### `demo.py`
-
-Runs the complete end-to-end CDH software demonstration.
-
-### `lidar_sensor.py`
-
-Simulates LiDAR measurements and generates standardized range telemetry.
-
-### `camera_sensor.py`
-
-Simulates camera frame acquisition and generates frame metadata.
-
-### `rad_sensor.py`
-
-Simulates radiation science measurements and creates structured science records and binary payloads.
-
-### `ldex_sensor.py`
-
-Simulates lunar dust measurements and creates structured science records and binary payloads.
-
-### `ai_processor.py`
-
-Represents the NVIDIA Jetson Orin NX AI processing interface.
-
-Current functionality includes:
-
-* LiDAR processing
-* Distance analysis
-* Obstacle detection
-* Navigation status generation
-* Camera frame processing
-* Camera metadata analysis
-* Data packaging
-* Integrity checksum generation
-
-### `cfs_bridge.py`
-
-Simulates routing standardized data between the OBC and the Core Flight System.
-
-### `fprime_telecom_bridge.py`
-
-Converts AI and science data into prototype telemetry packets representing the interface between Python-based processing and NASA F' Prime.
-
----
-
-# Running the Demonstration
-
-## 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
-cd lidar_demo
+git clone https://github.com/Vikas-Krishna1/CDH-Demo.git
+cd CDH-Demo
 ```
 
-## 2. Create a Virtual Environment
+### 2. Create a virtual environment
+
+**macOS / Linux**
 
 ```bash
-python3 -m venv myenv
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-## 3. Activate the Virtual Environment
+**Windows**
 
-### macOS / Linux
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+### 3. Install dependencies
 
 ```bash
-source myenv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install numpy opencv-python
 ```
 
-### Windows
+### 4. Run the demonstration
 
 ```bash
-myenv\Scripts\activate
+python lidar_demo/demo.py
 ```
 
-## 4. Install Dependencies
+## Expected Demonstration Flow
 
-```bash
-pip install numpy opencv-python
-```
+The end-to-end demonstration covers:
 
-## 5. Run the Demo
+1. Simulated instrument data collection.
+2. OBC and cFS routing.
+3. LiDAR and camera processing.
+4. RAD and LDEX science data validation.
+5. Structured telemetry and science-data packaging.
+6. Payload integrity hashing.
+7. Prototype F´ telemetry packet generation.
 
-```bash
-python demo.py
-```
+## Data Integrity
 
----
+The prototype uses SHA-256 hashing for selected data payloads and telemetry packets.
 
-# Expected Demonstration Flow
+The hashes provide a mechanism for detecting changes to data between processing stages.
 
-Running `demo.py` demonstrates:
+**Important:** SHA-256 provides integrity verification; it does not encrypt data or provide authentication by itself.
 
-```text
-✓ LiDAR data collected
+## Current Implementation Scope
 
-✓ LiDAR routed through OBC/cFS
+The repository is a simulated software proof of concept.
 
-✓ LiDAR AI processing demonstrated
+| Capability | Current implementation |
+|---|---|
+| Instrument data | Simulated |
+| OBC communication | Prototype interface |
+| cFS communication | Simulated bridge |
+| Jetson processing | Software interface |
+| F´ telemetry | Prototype packet bridge |
+| Telecommunications | Simulated interface |
+| Physical rover integration | Not implemented |
 
-✓ Camera frame collected
+The demonstration does not currently communicate with physical rover hardware, an actual Jetson Orin NX, a deployed NASA cFS instance, an integrated F´ flight-software system, or an operational telecommunications system.
 
-✓ Camera metadata routed through cFS
+## Future Development
 
-✓ Camera AI processing demonstrated
+Potential extensions include:
 
-✓ RAD science data collected
+- Physical sensor and hardware integration.
+- Actual OBC and cFS Software Bus integration.
+- Jetson Orin NX deployment.
+- Point-cloud processing and terrain classification.
+- Object and hazard detection.
+- Sensor fusion.
+- TensorRT-optimized inference.
+- Direct F´ component and port integration.
+- Hardware communications and telecommunications integration.
 
-✓ RAD data routed through CDH
+## Engineering Focus
 
-✓ LDEX science data collected
+This project demonstrates experience with:
 
-✓ LDEX data routed through CDH
+- Command and Data Handling architecture.
+- Multi-instrument telemetry pipelines.
+- Data validation and structured payloads.
+- Interface design and subsystem integration.
+- Onboard processing concepts.
+- Software-based system prototyping.
+- Data integrity verification.
 
-✓ AI results converted to F' telemetry
+## Disclaimer
 
-✓ Science instrument data packaged
+This repository is a software proof of concept and simulation. It is **not flight-qualified software** and is not an operational rover control or communications system.
 
-✓ F' telecommunications packets generated
-```
+Its purpose is to demonstrate the proposed L'Base: Erebus CDH architecture and provide a foundation for future hardware and flight-software integration.
 
----
+## Project Information
 
-# Data Integrity
+- **Mission Concept:** L'Base: Erebus
+- **Subsystem:** Command and Data Handling (CDH)
+- **Project Type:** Software Architecture Demonstration
+- **Status:** End-to-End Simulation Demonstrated
 
-The prototype uses SHA-256 hashes to provide integrity verification for selected payloads and telemetry packets.
+**Author:** Vikas Krishna
 
-SHA-256 is used to detect whether data has been modified or corrupted.
-
-> **Note:** SHA-256 hashing provides integrity verification. It does not encrypt the transmitted data.
-
----
-
-# Current Status
-
-The current implementation is a **simulated proof of concept**.
-
-The following interfaces are currently simulated or represented by prototype software interfaces:
-
-* Physical LiDAR
-* Physical camera
-* RAD instrument communication
-* LDEX instrument communication
-* OBC to cFS communication
-* OBC to NVIDIA Jetson communication
-* Python AI to F' interface
-* F' to telecommunications interface
-
-The current software demonstrates the intended logical data flow between these components.
-
----
-
-# Future Development
-
-Potential future development includes:
-
-* Physical LiDAR integration
-* Physical camera integration
-* Physical RAD instrument integration
-* Physical LDEX instrument integration
-* Real OBC communication interfaces
-* Actual cFS Software Bus integration
-* NVIDIA Jetson Orin NX hardware deployment
-* Point-cloud processing
-* Object detection
-* Terrain classification
-* Hazard detection
-* Sensor fusion
-* TensorRT optimization
-* AI model training and deployment
-* Direct F' component and port integration
-* X-Band SDR integration
-
----
-
-# Purpose
-
-This project was developed as a software proof of concept supporting the proposed **L'Base: Erebus CDH architecture**.
-
-Its purpose is to demonstrate that data from multiple rover instruments can be collected, validated, processed, packaged, and routed through a unified CDH pipeline toward onboard processing and telecommunications.
-
-The current version focuses on demonstrating the **architecture and end-to-end data flow**. Simulated data and prototype interfaces will be replaced or extended as hardware and flight software integration progresses.
-
----
-
-# Disclaimer
-
-This repository is a prototype and simulation.
-
-It is **not flight-qualified software** and does not currently communicate with physical rover hardware, an actual NVIDIA Jetson Orin NX, NASA cFS, NASA F' Prime, or an X-Band telecommunications system.
-
-The project is intended to demonstrate the proposed CDH software architecture and provide a foundation for future hardware and flight software integration.
-
----
-
-## L'Base: Erebus
-
-**Subsystem:** Command and Data Handling (CDH)
-
-**Current Version:** Software Architecture Demonstration / Proof of Concept
-
-**Status:** End-to-End Simulation Successfully Demonstrated
+Repository: [CDH-Demo](https://github.com/Vikas-Krishna1/CDH-Demo)
